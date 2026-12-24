@@ -1,0 +1,10 @@
+// How long does a picture take, with the biggest block, in real time? node perf.mjs [zone] [shape] [width] [height]
+import { game } from './play.mjs';
+const [zone = 3, shape = 4, width = 1920, height = 1080] = process.argv.slice(2).map(Number);
+const g = await game({ steps: false, width, height, before: `localStorage.setItem('spritez:min3sweeper:choice', '{"zone":${zone},"shape":${shape}}'); { const real = requestAnimationFrame.bind(window); window.__ms = []; window.__at = []; window.requestAnimationFrame = (f) => real((t) => { const a = performance.now(); f(t); __ms.push(performance.now() - a); __at.push(t); }); }` });
+const stat = async (what, seconds) => { await g.run(() => { __ms.length = __at.length = 0; }); await g.page.waitForTimeout(seconds * 1000); const r = await g.run(() => { const s = (l) => [...l].sort((a, b) => a - b), ms = s(__ms), gap = s(__at.slice(1).map((t, i) => t - __at[i])), at = (l, p) => l[Math.floor(l.length * p)]?.toFixed(1); return `${(1000 / (gap.reduce((a, b) => a + b, 0) / gap.length)).toFixed(0)} pictures a second; script ${at(ms, 0.5)} ms (worst 1%: ${at(ms, 0.99)}); between pictures ${at(gap, 0.5)} ms (worst 1%: ${at(gap, 0.99)})`; }); console.log(`${what.padEnd(16)} ${r}`); };
+console.log(`start took ${(g.took / 1000).toFixed(1)} s`); await stat('menu', 3);
+await g.run(() => { window.G = S.scene.find('Game').getScript('game'); G.dive(); }); await stat('whole block', 3);
+await g.run(async () => { const { hint } = await import('/scripts/solver.js'), B = G.board; G.open([0]); for (let i = 0; i < 150; i++) { const h = hint(B); if (!h) break; for (const k of h.cubes) h.kind === 'mine' ? B.mark(k) : B.open(k).flat().forEach((c) => { G.block.list[c].gone = 1; }); } G.block.refresh(); }); await stat('half open', 4);
+await g.run(() => { G.block.through = true; window.__t = setInterval(() => G.orbit.turn(1, 0.2), 16); }); await stat('turning', 3); await g.run(() => { G.lastOpen.time = -9; G.open([G.board.mine.findIndex((m, i) => m && G.board.state[i] === 0)]); }); await stat('explosion', 3);
+await g.close();
