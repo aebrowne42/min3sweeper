@@ -36,13 +36,13 @@ function sheet(font) {
 }
 
 const VERTEX = `
-  attribute vec4 spot, tint; attribute vec2 sign_;   // spot: where, and how big; tint: colour, and how visible
+  attribute vec4 spot, tint; attribute vec2 sign_;   // spot: where, and how big; tint: colour, and how visible; sign_: which picture, and how far up and to the right
   varying vec2 vAt, vCorner; varying vec4 vTint;
   void main() {
     vCorner = position.xy; vTint = tint;
     vAt = vec2( mod( sign_.x, ${ACROSS}.0 ) + 0.5 + position.x * 0.98, ${DOWN}.0 - floor( sign_.x / ${ACROSS}.0 ) - 0.5 + position.y * 0.98 ) / vec2( ${ACROSS}.0, ${DOWN}.0 );
     vec4 p = viewMatrix * vec4( spot.xyz, 1.0 );
-    p.xy += position.xy * spot.w;
+    p.xy += position.xy * spot.w + sign_.y;
     gl_Position = projectionMatrix * p;
   }`;
 const FRAGMENT = `
@@ -56,7 +56,7 @@ const FRAGMENT = `
     gl_FragColor = vec4( linearToOutputTexel( vec4( c, 1.0 ) ).rgb * cover * vTint.a + vTint.rgb * shine * vTint.a * ( 1.0 - cover ), cover * vTint.a );
   }`;
 
-/** Draws a list of { x, y, z, sign, color, size, alpha } in one go. */
+/** Draws a list of { x, y, z, sign, color, size, alpha, shift } in one go. `shift` moves it to the upper right, for a small sign next to a number. */
 export class Numbers {
   constructor(parent, most, font = '"Segoe UI", system-ui, sans-serif') {
     const g = this.shape = new THREE.InstancedBufferGeometry();
@@ -85,7 +85,7 @@ export class Numbers {
       this.color.set(n.color);
       spot.setXYZW(i, n.x, n.y, n.z, n.size);
       tint.setXYZW(i, this.color.r, this.color.g, this.color.b, n.alpha);
-      sign_.setXY(i, n.sign, 0);
+      sign_.setXY(i, n.sign, n.shift ?? 0);
     });
     this.shape.instanceCount = list.length;
     for (const a of [spot, tint, sign_]) a.needsUpdate = true;

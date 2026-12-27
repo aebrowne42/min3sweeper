@@ -9,7 +9,7 @@ while (Date.now() - t0 < 12000) {
     if (Math.random() < 0.3) { const l = b.mine.map((m, i) => i).filter((i) => b.mine[i] && b.state[i] === HIDDEN && b.near[i].some((k) => b.state[k] === OPEN)); if (l.length) b.mark(l[Math.floor(Math.random() * l.length)]); }
     if (Math.random() < 0.02) { const l = b.mine.map((m, i) => i).filter((i) => !b.mine[i] && b.state[i] === HIDDEN && b.near[i].some((k) => b.state[k] === OPEN)); if (l.length) b.mark(l[Math.floor(Math.random() * l.length)]); }
     const order = places.map((_, i) => i).sort(() => Math.random() - 0.5), h = hint(b, order); if (!h) { bad.push('no hint although it is not finished'); break; }
-    const text = explain(h, b), [x, y] = h.because, hidden = (c) => (c.from === null ? b.state.map((s, i) => i).filter((i) => b.state[i] === HIDDEN) : b.unknown(c.from)), left = (c) => (c.from === null ? b.minesLeft : b.missing(c.from)); steps++;
+    const text = explain(h, b, Math.random() < 0.5), [x, y] = h.because, hidden = (c) => (c.from === null ? b.state.map((s, i) => i).filter((i) => b.state[i] === HIDDEN) : b.unknown(c.from)), left = (c) => (c.from === null ? b.minesLeft : b.missing(c.from)); steps++;
     const kind = text.replace(/\d+/g, '#').replace(/ (is|are) /g, ' ~ ').replace(/cubes?|mines?/g, 'c').slice(0, 90); (seen[kind] ??= { n: 0, text }).n++;
     const no = (why) => bad.push(`${why}: "${text}" ${JSON.stringify({ kind: h.kind, cubes: h.cubes.length, a: x && [left(x), hidden(x).length], b: y && [left(y), hidden(y).length] })}`);
     if (/undefined|NaN|null|-\d/.test(text)) no('strange text');

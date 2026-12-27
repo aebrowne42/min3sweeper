@@ -1,7 +1,7 @@
 // Shows the block: the ice, the numbers and the mines, and everything that moves in it.
 // It knows nothing about the mouse or about who wins. game.js tells it what happened.
 import * as THREE from 'three';
-import { Script, scene, clamp } from 'spritez';
+import { Script, scene, save, clamp } from 'spritez';
 import { OPEN, MARKED } from './board.js';
 import { iceMaterial, roundedCube } from './ice.js';
 import { Numbers, colorOf } from './numbers.js';
@@ -10,6 +10,7 @@ import { mineMaterial, mineShape } from './mine.js';
 const MOST = 1400;   // cubes in the biggest block
 const at = new THREE.Vector3(), size3 = new THREE.Vector3(), turned = new THREE.Quaternion(), matrix = new THREE.Matrix4(), axis = new THREE.Vector3();
 const smooth = THREE.MathUtils.smoothstep;
+const SIGN_COLORS = { [Numbers.WRONG]: '#ff4a3d', [Numbers.DONE]: '#7dffb0' };
 
 export default class Block extends Script {
   static props = {
@@ -19,13 +20,14 @@ export default class Block extends Script {
     dotSize: 0.09,       // and what is not important while a number is in focus
     popTime: 0.24,       // seconds it takes one cube to vanish
     waveTime: 0.055,     // seconds between one ring of cubes and the next
-    numberSize: 0.72,
+    numberSize: 0.576,
     blastPower: 9,       // how far the ice flies when a mine goes off
     rewindTime: 1.7,     // seconds it takes to turn that back
-    countDown: true,     // numbers go down when you mark a mine next to them
+    countDown: true,     // numbers go down when you mark a mine next to them. The checkbox in the menu goes before this
   };
 
   start() {
+    this.countDown = save.get('countDown', this.countDown);
     const { material, uniforms } = iceMaterial();
     this.ice = uniforms;
     this.cubes = this.crowd(roundedCube(), material);
@@ -33,7 +35,7 @@ export default class Block extends Script {
     this.cubes.geometry.setAttribute('look', this.look);
     this.mineLook = mineMaterial();
     this.mines = this.crowd(mineShape(), this.mineLook);
-    this.numbers = new Numbers(this.object.node, MOST);
+    this.numbers = new Numbers(this.object.node, MOST * 2);   // twice, because a number can have a small sign next to it
     // A thin frame around the 26 places that a number is about
     this.frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3, 3, 3)), new THREE.LineBasicMaterial({ color: '#bfefff', transparent: true, opacity: 0 }));
     this.frame.raycast = () => {};
@@ -84,12 +86,14 @@ export default class Block extends Script {
   refresh() {
     const { board } = this;
     this.list.forEach((c, i) => {
-      c.sign = null;
+      c.sign = c.badge = null;
       if (!board.numbers?.[i] || board.state[i] !== OPEN) return;
       const missing = board.missing(i), unknown = board.unknown(i).length;
       if (!unknown && !missing) return;   // everything around it is known, so it has nothing more to tell
-      c.sign = missing < 0 || missing > unknown ? Numbers.WRONG : missing === 0 ? Numbers.DONE : this.countDown ? missing : board.numbers[i];
-      c.color = c.sign === Numbers.WRONG ? '#ff4a3d' : c.sign === Numbers.DONE ? '#7dffb0' : colorOf(c.sign);
+      const special = missing < 0 || missing > unknown ? Numbers.WRONG : missing === 0 ? Numbers.DONE : null;
+      // Counting down, a tick or "!" takes the place of the number. Otherwise the number stays, and gets it as a small badge
+      if (this.countDown) c.sign = special ?? missing; else { c.sign = board.numbers[i]; c.badge = special; }
+      c.color = SIGN_COLORS[c.sign] ?? colorOf(c.sign);
     });
     if (this.focus !== null && this.list[this.focus].sign === null) this.focus = null;
   }
@@ -185,7 +189,9 @@ export default class Block extends Script {
       const there = c.number * (1 - Math.min(1, burst * 2.5)), spot = this.spotOf[i] * 4;
       if (there > 0.01 && c.sign !== null) {
         const throb = tip?.numbers.has(i) ? beat * 0.12 : 0;
-        numbers.push({ x: c.x, y: c.y, z: c.z, sign: c.sign, color: c.color, size: this.numberSize * (0.4 + 0.6 * c.number) * (1 + c.loud * 0.25 + throb), alpha: there * (tellers && !loud ? 0.55 : 1) });
+        const n = { x: c.x, y: c.y, z: c.z, sign: c.sign, color: c.color, size: this.numberSize * (0.4 + 0.6 * c.number) * (1 + c.loud * 0.25 + throb), alpha: there * (tellers && !loud ? 0.55 : 1) };
+        numbers.push(n);
+        if (c.badge !== null) numbers.push({ ...n, sign: c.badge, color: SIGN_COLORS[c.badge], size: n.size * 0.6, shift: n.size * 0.34 });
         const [r, g, b] = this.rgb(c.color);
         data[spot] = r * there * 255; data[spot + 1] = g * there * 255; data[spot + 2] = b * there * 255;
       } else data[spot] = data[spot + 1] = data[spot + 2] = 0;

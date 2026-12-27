@@ -204,7 +204,18 @@ export default class Game extends Script {
     block.focus = numbers[0] ?? null;
     this.orbit.look(numbers.length ? block.list[numbers[0]] : null);
     sound('hint');
-    this.hud.say(explain(found, board), true);
+    this.found = found;
+    this.sayHint();
+  }
+  sayHint() { this.hud.say(explain(this.found, this.board, this.block.countDown), true); }
+
+  /** The checkbox in the menu: do numbers go down when you mark a mine, or do they keep their first value? */
+  switchCountDown() {
+    const { block } = this;
+    block.countDown = !block.countDown;
+    save.set('countDown', block.countDown);
+    block.refresh();
+    if (block.tip) this.sayHint();   // a hint on the screen names the numbers, so say it again
   }
 
   // ---- mines ----

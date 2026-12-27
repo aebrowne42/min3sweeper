@@ -42,6 +42,8 @@ export const STYLE = `
 .min3 .zones button::before { content: ""; position: absolute; left: -25px; top: 50%; width: 10px; height: 10px; margin-top: -7px; border-radius: 50%; border: 2px solid #7fc4dc; background: #0b3a55; box-sizing: content-box; } #ui .min3 .zones button.on { background: #a5e4ff24; color: #fff; } .min3 .zones button.on::before { background: #fff; border-color: #fff; box-shadow: 0 0 12px #bfefff; }
 .min3 .shapes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 20px 0 16px; } #ui .min3 .shapes button { padding: 10px 2px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; color: var(--dim); } .min3 .shapes svg { width: 34px; height: 34px; stroke-width: 1.5; } #ui .min3 .shapes button.on { background: #a5e4ff24; color: #fff; border-color: #cdeffb88; }
 #ui .min3 .menu .go { font-size: 23px; } .min3 .menu .facts { text-align: center; margin: 10px 0 14px; font-weight: 500; } .min3 .small { display: flex; justify-content: center; gap: 10px; } #ui .min3 .small button { padding: 8px 14px; font-size: 15px; color: var(--dim); } #ui .min3 .small button:hover { color: #fff; }
+#ui .min3 .panel .check { display: flex; align-items: center; justify-content: center; gap: 10px; } #ui .min3 .menu .check { align-self: center; margin-top: 10px; padding: 8px 14px; border-color: #0000; font-size: 15px; color: var(--dim); } #ui .min3 .menu .check:hover { color: #fff; }
+.min3 .check i { width: 18px; height: 18px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 5px; display: grid; place-items: center; } .min3 .check i svg { width: 14px; height: 14px; stroke-width: 4; } .min3 .check[aria-checked=true] i { background: var(--ice); border-color: var(--ice); color: #06202f; }
 @media (max-height: 720px) { .min3 .menu .panel { zoom: .84; } }
 `;
 
@@ -53,6 +55,7 @@ export const ICONS = {
   eye: icon('<path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/>'),
   sound: icon('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>'),
   mute: icon('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>'),
+  tick: icon('<path d="M5 13l5 5L19 7"/>'),
   menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   cube: icon('<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>'),
   ball: icon('<circle cx="12" cy="12" r="9"/><path d="M7 9.500a5.500 5.500 0 0 1 3.500-3"/>'),

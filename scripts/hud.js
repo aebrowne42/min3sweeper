@@ -22,6 +22,7 @@ export default class Hud extends Script {
       hint: () => this.game.help(), rules: () => this.rules(), pause: () => this.pause(), back: () => this.closePage(),
       through: () => { this.through = !this.through; this.tools(); },
       silent: () => { setSilent(!silent()); this.tools(); if (this.now === 'menu') this.menu(); else if (this.now === 'pause') this.pause(); },
+      keep: () => { this.game.switchCountDown(); if (this.now === 'menu') this.menu(); else this.pause(); },
       zone: (n) => { this.game.pick({ zone: Number(n) }); this.menu(); }, shape: (n) => { this.game.pick({ shape: Number(n) }); this.menu(); },
     };
     this.through = false;
@@ -125,14 +126,20 @@ export default class Hud extends Script {
       <div class="shapes">${SHAPES.map((s, i) => `<button data-do="shape" data-with="${i}" class="${i === choice.shape ? 'on' : ''}" title="${s.name}">${ICONS[s.id]}<span>${s.name}</span></button>`).join('')}</div>
       <button class="go" data-do="dive">${unfinished ? `Continue <small>${Math.floor(board.progress * 100)}% clear, ${clock(unfinished.clock)}</small>` : 'Dive'}</button>
       <p class="facts">${places.length} cubes, ${mines} mines</p>
-      <div class="small">${unfinished ? '<button data-do="again">New block</button>' : ''}<button data-do="rules">How to play</button><button data-do="silent">Sound: ${silent() ? 'off' : 'on'}</button></div></div>`);
+      <div class="small">${unfinished ? '<button data-do="again">New block</button>' : ''}<button data-do="rules">How to play</button><button data-do="silent">Sound: ${silent() ? 'off' : 'on'}</button></div>${this.keepBox()}</div>`);
+  }
+
+  /** The checkbox for numbers that do not go down, in both menus. */
+  keepBox() {
+    const on = !this.game.block.countDown;
+    return `<button class="check" data-do="keep" role="checkbox" aria-checked="${on}" title="Numbers do not go down when you mark a mine"><i>${on ? ICONS.tick : ''}</i>Keep original numbers</button>`;
   }
 
   rules() { this.page('rules', `<div class="solid panel"><h3>How to play</h3><dl>${RULES.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><button class="go" data-do="back">Got it</button></div>`); }
 
   pause() {
     this.page('pause', `<div class="solid panel"><h3>${this.game.zone.name}, ${this.game.shape.name}</h3><button class="go" data-do="back">Continue</button>
-      <button data-do="again">New block</button><button data-do="rules">How to play</button><button data-do="silent">Sound: ${silent() ? 'off' : 'on'}</button><button data-do="menu">Back to the surface</button></div>`);
+      <button data-do="again">New block</button><button data-do="rules">How to play</button><button data-do="silent">Sound: ${silent() ? 'off' : 'on'}</button>${this.keepBox()}<button data-do="menu">Back to the surface</button></div>`);
   }
 
   lost({ board, rewindCosts }) {

@@ -19,6 +19,8 @@ place by a side, an edge or a corner, up to 26.
 - Blocks that are 5, 8 or 11 cubes thick often end in a coin flip, because of how the numbers add up. Avoid them in `levels.js`.
 - The hard part of 3D is seeing. So numbers light up the ice around them and vanish when they have nothing more to tell, marked cubes
   shrink, the far side fades, a click on a number shows only its cubes, and Space looks through the ice.
+- Numbers go down when a mine next to them is marked. "Keep original numbers" in both menus switches that off, as in the old game; the
+  tick and the "!" are then small signs next to the number, and hints say "5 (3 left)".
 - White always means "this one", so the ice itself must never get close to white.
 - Made for unsteady hands: a click may slip a few pixels, a second click on the same spot right after it does nothing, and no single
   key can end a game.
